@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
 <title>Patrol cars: two or three?</title>
 <style>
 :root{--ink:#17232d;--soft:#55636e;--line:#cfd6da;--paper:#f4f6f6;--card:#fff;--a:#17232d;--b:#1f62d0;--warn:#8a4b00;--warnbg:#fdf1dc;
@@ -632,7 +633,7 @@ function drawMap(s) {
   const c = M.cv.getContext('2d'), colour = s === 'A' ? '#17232d' : '#1f62d0'; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(M.bg, 0, 0); c.scale(M.dpr, M.dpr);
   if (t < o.last) o.at.fill(0); o.last = t;
   const buckets = Array.from({ length: 41 }, () => []), red = cfg.redAt * 3600;
-  o.r.visits.forEach((v, h) => { let i = o.at[h]; while (i + 1 < v.length && v[i + 1] <= t) i++; o.at[h] = i; buckets[Math.min(40, Math.floor((t - v[i]) / red * 40))].push(h); });
+  o.r.visits.forEach((v, h) => { let i = o.at[h]; while (i + 1 < v.length && v[i + 1] <= t) i++; o.at[h] = i; buckets[Math.max(0, Math.min(40, Math.floor((t - v[i]) / red * 40)))].push(h); });
   c.lineWidth = M.street; c.lineCap = 'round'; buckets.forEach((l, i) => { if (!l.length) return; const p = new Path2D(); for (const h of l) p.addPath(M.paths[h]); c.strokeStyle = SH[i]; c.stroke(p); });
   // control room
   const base = M.X(net.nodes[cfg.base == null ? net.control : cfg.base]); c.fillStyle = '#fff'; c.strokeStyle = '#17232d'; c.lineWidth = 2; c.beginPath(); c.rect(base[0] - 5, base[1] - 5, 10, 10); c.fill(); c.stroke();
@@ -674,7 +675,7 @@ function setView(v) { view = v; $('#main').classList.toggle('both', v === 'both'
 let prev = 0;
 function frame(now) {
   if (!playing) return;
-  t += Math.min(.1, (now - prev) / 1000) * +$('#rate').value; prev = now;
+  t += Math.max(0, Math.min(.1, (now - prev) / 1000)) * +$('#rate').value; prev = now;
   if (t >= DAY) { if (view === 'A') { t = 0; setView('B'); } else { t = DAY - 1; setPlay(false); } }
   draw(); if (playing) requestAnimationFrame(frame);
 }
